@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#2C1A0E"/>
+<title>KisanPro — Mill Procurement System</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --gold:#C8922A; --gold-light:#E8B84B; --gold-pale:#FDF3DC; --gold-deep:#8B611A;
+  --earth:#2C1A0E; --earth-mid:#5C3A1E; --earth-light:#8B6347;
+  --cream:#FAF6EF; --white:#FFFFFF;
+  --border:rgba(200,146,42,0.2); --border-strong:rgba(200,146,42,0.5);
+  --shadow:0 4px 24px rgba(44,26,14,0.10);
+  --shadow-lg:0 12px 48px rgba(44,26,14,0.16);
+  --font-display:'Playfair Display',serif;
+  --font-body:'DM Sans',sans-serif;
+  --font-mono:'DM Mono',monospace;
+  --radius:12px; --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-body);background:var(--cream);color:var(--earth);min-height:100vh;}
+
+/* HEADER */
+header{background:var(--earth);padding:0 1rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:200;border-bottom:2px solid var(--gold);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:34px;height:34px;background:var(--gold);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.logo-text{font-family:var(--font-display);color:var(--white);font-size:17px;font-weight:700;line-height:1.1;}
+.logo-text span{color:var(--gold-light);}
+.logo-sub{font-size:9px;color:rgba(255,255,255,0.4);letter-spacing:0.5px;}
+.header-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.data-status{font-size:10px;color:rgba(255,255,255,0.4);font-family:var(--font-mono);}
+.data-status span{color:var(--gold-light);font-weight:500;}
+.btn-new{background:var(--gold);color:var(--earth);border:none;padding:8px 13px;border-radius:var(--radius-sm);font-family:var(--font-body);font-weight:600;font-size:13px;cursor:pointer;}
+.btn-file{background:transparent;color:rgba(255,255,255,0.65);border:1px solid rgba(255,255,255,0.2);padding:7px 9px;border-radius:var(--radius-sm);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:4px;}
+.btn-lbl{display:none;}
+@media(min-width:500px){.btn-lbl{display:inline;}}
+@media(min-width:768px){header{padding:0 1.5rem;} .logo-text{font-size:20px;} .btn-file{padding:7px 12px;} .data-status{display:block;}}
+@media(max-width:499px){.data-status{display:none;}}
+
+/* MOBILE BOTTOM NAV */
+.mobile-nav{display:block;position:fixed;bottom:0;left:0;right:0;background:var(--earth);border-top:2px solid var(--gold);z-index:300;}
+.mnav-inner{display:flex;}
+.mnav-btn{flex:1;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;color:rgba(255,255,255,0.45);font-family:var(--font-body);font-size:10px;font-weight:500;}
+.mnav-btn .micon{font-size:19px;}
+.mnav-btn.active{color:var(--gold-light);}
+body{padding-bottom:64px;}
+@media(min-width:900px){.mobile-nav{display:none;} body{padding-bottom:0;}}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(44,26,14,0.65);z-index:500;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--white);border-radius:var(--radius) var(--radius) 0 0;padding:1.5rem 1.25rem 2rem;width:100%;max-width:480px;box-shadow:var(--shadow-lg);border-top:3px solid var(--gold);max-height:90vh;overflow-y:auto;}
+@media(min-width:600px){.modal-overlay{align-items:center;} .modal{border-radius:var(--radius);}}
+.modal h2{font-family:var(--font-display);font-size:18px;margin-bottom:5px;color:var(--earth);}
+.modal p{font-size:13px;color:var(--earth-light);margin-bottom:1.25rem;}
+.modal-actions{display:flex;flex-direction:column;gap:8px;}
+.modal-action-btn{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--cream);cursor:pointer;text-align:left;width:100%;font-family:var(--font-body);}
+.modal-action-btn:active{background:var(--gold-pale);}
+.a-icon{font-size:22px;flex-shrink:0;}
+.a-title{font-size:14px;font-weight:600;color:var(--earth);}
+.a-desc{font-size:11px;color:var(--earth-light);margin-top:1px;}
+.modal-close{margin-top:10px;width:100%;padding:12px;background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font-body);font-size:13px;color:var(--earth-light);cursor:pointer;}
+
+/* MAIN */
+.main{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 2rem;}
+@media(min-width:768px){.main{padding:2rem 1.5rem 4rem;}}
+
+/* PAGE TITLE */
+.page-title{margin-bottom:1.25rem;}
+.page-title h1{font-family:var(--font-display);font-size:22px;color:var(--earth);font-weight:900;}
+.page-title h1 span{color:var(--gold);}
+.page-title p{font-size:12px;color:var(--earth-light);margin-top:3px;}
+@media(min-width:600px){.page-title h1{font-size:28px;}}
+@media(min-width:900px){.page-title h1{font-size:32px;}}
+
+/* STEPS */
+.steps{display:flex;margin-bottom:1.25rem;border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;background:var(--white);}
+.step{flex:1;padding:9px 2px;font-size:9px;font-weight:500;color:var(--earth-light);display:flex;flex-direction:column;align-items:center;gap:3px;border-right:1px solid var(--border);text-align:center;}
+.step:last-child{border-right:none;}
+.step.active{background:var(--gold-pale);color:var(--gold-deep);font-weight:600;}
+.step.done{background:#f0f9f0;color:#2d7a2d;}
+.step-num{width:19px;height:19px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;}
+.step.active .step-num{background:var(--gold);color:var(--white);}
+.step.done .step-num{background:#2d7a2d;color:var(--white);}
+@media(min-width:480px){.step{font-size:11px;flex-direction:row;padding:11px 12px;gap:7px;} .step-num{width:21px;height:21px;font-size:11px;}}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;box-shadow:var(--shadow);margin-bottom:1.25rem;}
+@media(min-width:600px){.card{padding:1.5rem;}}
+@media(min-width:900px){.card{padding:2rem;margin-bottom:1.5rem;}}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.card-icon{width:36px;height:36px;background:var(--gold-pale);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.card-title{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--earth);}
+@media(min-width:600px){.card-title{font-size:17px;}}
+.card-subtitle{font-size:11px;color:var(--earth-light);margin-top:1px;}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr;gap:14px;}
+@media(min-width:420px){.form-grid{grid-template-columns:1fr 1fr;}}
+@media(min-width:768px){.form-grid.three{grid-template-columns:1fr 1fr 1fr;}}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:11px;font-weight:600;color:var(--earth-mid);text-transform:uppercase;letter-spacing:0.4px;}
+input,select{font-family:var(--font-body);font-size:16px;color:var(--earth);background:var(--cream);border:1.5px solid var(--border-strong);border-radius:var(--radius-sm);padding:11px 12px;outline:none;width:100%;-webkit-appearance:none;appearance:none;}
+input:focus,select:focus{border-color:var(--gold);background:var(--white);}
+.unit-input{position:relative;}
+.unit-input input{padding-right:44px;}
+.unit-label{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11px;font-weight:600;color:var(--earth-light);font-family:var(--font-mono);pointer-events:none;}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:10px;margin-top:1.25rem;justify-content:flex-end;flex-wrap:wrap;}
+.btn{padding:11px 18px;border-radius:var(--radius-sm);font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;border:none;white-space:nowrap;}
+.btn-primary{background:var(--gold);color:var(--earth);}
+.btn-secondary{background:transparent;color:var(--earth-mid);border:1.5px solid var(--border-strong);}
+.btn-success{background:#2d7a2d;color:white;}
+@media(max-width:380px){.btn-row{flex-direction:column;} .btn{width:100%;text-align:center;}}
+
+.section{display:none;}.section.active{display:block;}
+
+/* SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem;}
+@media(min-width:600px){.summary-grid{grid-template-columns:repeat(4,1fr);}}
+.summary-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;}
+.s-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;color:var(--earth-light);}
+.s-value{font-size:18px;font-weight:700;font-family:var(--font-mono);color:var(--earth);margin-top:3px;}
+.s-unit{font-size:10px;color:var(--earth-light);}
+.summary-card.highlight{background:var(--gold-pale);border-color:var(--border-strong);}
+.summary-card.highlight .s-value{color:var(--gold-deep);}
+@media(min-width:600px){.s-value{font-size:21px;}}
+
+/* TABLES */
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.history-table,.ledger-table{width:100%;border-collapse:collapse;font-size:12px;min-width:580px;}
+.history-table th,.ledger-table th{background:var(--cream);padding:9px 11px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;color:var(--earth-mid);border-bottom:1.5px solid var(--border);}
+.history-table td,.ledger-table td{padding:9px 11px;border-bottom:1px solid var(--border);color:var(--earth);}
+.history-table tr:hover td,.ledger-table tr:hover td{background:var(--gold-pale);cursor:pointer;}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+.badge-green{background:#e8f5e8;color:#2d7a2d;}
+.credit-amt{font-family:var(--font-mono);font-weight:600;color:#2d7a2d;}
+.debit-amt{font-family:var(--font-mono);font-weight:600;color:#c0392b;}
+.balance-pos{font-family:var(--font-mono);font-weight:700;color:#2d7a2d;}
+.balance-neg{font-family:var(--font-mono);font-weight:700;color:#c0392b;}
+.cat-badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;background:var(--cream);color:var(--earth-mid);}
+.empty-state{text-align:center;padding:2rem 1rem;color:var(--earth-light);}
+.e-icon{font-size:36px;margin-bottom:8px;}
+
+/* BILL */
+.bill-wrapper{background:var(--white);border:1px solid var(--border-strong);border-radius:var(--radius);overflow:hidden;}
+.bill-header{background:var(--earth);padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;}
+.b-name{font-family:var(--font-display);font-size:20px;font-weight:900;color:white;}
+.b-name span{color:var(--gold-light);}
+.b-tagline{font-size:10px;color:rgba(255,255,255,0.5);margin-top:2px;letter-spacing:0.8px;text-transform:uppercase;}
+.bill-no{font-family:var(--font-mono);color:var(--gold-light);font-size:12px;}
+.bill-date{color:rgba(255,255,255,0.5);font-size:11px;margin-top:3px;}
+.bill-type{display:inline-block;background:var(--gold);color:var(--earth);font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;margin-top:5px;text-transform:uppercase;letter-spacing:0.4px;}
+.bill-body{padding:1rem;}
+@media(min-width:600px){.bill-body{padding:1.75rem 2rem;}}
+.bill-parties{display:grid;grid-template-columns:1fr;gap:1rem;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);}
+@media(min-width:460px){.bill-parties{grid-template-columns:1fr 1fr;}}
+.party-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--earth-light);margin-bottom:4px;}
+.party-name{font-size:15px;font-weight:700;color:var(--earth);font-family:var(--font-display);}
+.party-detail{font-size:12px;color:var(--earth-mid);margin-top:1px;}
+.bill-table{width:100%;border-collapse:collapse;margin-bottom:1.25rem;font-size:12px;}
+.bill-table th{background:var(--cream);color:var(--earth-mid);font-size:9px;font-weight:700;text-transform:uppercase;padding:7px 9px;text-align:left;border-bottom:1.5px solid var(--border-strong);}
+.bill-table td{padding:7px 9px;border-bottom:1px solid var(--border);color:var(--earth);}
+.bill-table td.mono{font-family:var(--font-mono);font-size:11px;}
+.bill-table td.deduct{color:#c0392b;font-family:var(--font-mono);}
+.bill-table tr.subtotal td{background:var(--cream);font-weight:600;}
+.bill-total-box{background:var(--earth);border-radius:var(--radius-sm);padding:1rem 1.25rem;display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px;}
+.t-label{color:rgba(255,255,255,0.6);font-size:13px;}
+.t-amount{font-family:var(--font-display);font-size:22px;font-weight:900;color:var(--gold-light);}
+.bill-footer{border-top:1px dashed var(--border-strong);padding-top:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.sign-box{text-align:center;}
+.sign-line{width:100px;border-top:1px solid var(--earth-light);margin-bottom:4px;}
+.sign-label{font-size:10px;color:var(--earth-light);}
+
+/* LEDGER */
+.ledger-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap;}
+.week-sel{display:flex;align-items:center;gap:6px;background:var(--white);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;}
+.week-sel input{border:none;background:transparent;font-family:var(--font-mono);font-size:12px;color:var(--earth);outline:none;padding:0;width:125px;-webkit-appearance:none;}
+.toolbar-btns{display:flex;gap:7px;flex-wrap:wrap;width:100%;}
+@media(min-width:768px){.toolbar-btns{width:auto;margin-left:auto;}}
+
+/* TOAST */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--earth);color:var(--white);padding:11px 18px;border-radius:var(--radius-sm);font-size:13px;z-index:9999;border-left:4px solid var(--gold);box-shadow:var(--shadow-lg);transition:transform 0.3s;white-space:nowrap;max-width:88vw;text-align:center;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+@media(min-width:900px){.toast{bottom:2rem;left:auto;right:2rem;transform:translateX(200%);max-width:none;} .toast.show{transform:translateX(0);}}
+
+/* PRINT */
+@media print{
+  header,.steps,.btn-row,.no-print,#sec-home,#sec-form,#sec-ledger,.mobile-nav{display:none!important;}
+  body{background:white;padding-bottom:0;}
+  .main{padding:0;max-width:100%;}
+  .bill-wrapper{border:none;box-shadow:none;}
+  .page-title{display:none;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🥜</div>
+    <div>
+      <div class="logo-text">Kisan<span>Pro</span></div>
+      <div class="logo-sub">MILL PROCUREMENT SYSTEM</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="data-status" id="data-status"></span>
+    <button class="btn-file" onclick="showSection('sec-ledger')">📒 <span class="btn-lbl">Ledger</span></button>
+    <button class="btn-file" onclick="openDataModal()">💾 <span class="btn-lbl">Data</span></button>
+    <button class="btn-new" onclick="startNew()">+ Entry</button>
+  </div>
+</header>
+
+<!-- BOTTOM NAV -->
+<nav class="mobile-nav">
+  <div class="mnav-inner">
+    <button class="mnav-btn active" id="mnav-home" onclick="goHome();setMNav('home')"><span class="micon">🏠</span>Home</button>
+    <button class="mnav-btn" id="mnav-entry" onclick="startNew();setMNav('entry')"><span class="micon">➕</span>New</button>
+    <button class="mnav-btn" id="mnav-ledger" onclick="showSection('sec-ledger');setMNav('ledger')"><span class="micon">📒</span>Ledger</button>
+    <button class="mnav-btn" id="mnav-data" onclick="openDataModal()"><span class="micon">💾</span>Data</button>
+  </div>
+</nav>
+
+<!-- DATA MODAL -->
+<div class="modal-overlay" id="data-modal">
+  <div class="modal">
+    <h2>Data File</h2>
+    <p>Save all data as a <strong>.json file</strong> on your phone, computer, or pen drive. Load it back anytime.</p>
+    <div class="modal-actions">
+      <button class="modal-action-btn" onclick="saveToFile()"><span class="a-icon">💾</span><div><div class="a-title">Save to File</div><div class="a-desc">Download kisanpro-data.json</div></div></button>
+      <button class="modal-action-btn" onclick="triggerLoad()"><span class="a-icon">📂</span><div><div class="a-title">Load from File</div><div class="a-desc">Open a saved .json file</div></div></button>
+      <button class="modal-action-btn" onclick="exportCSV()"><span class="a-icon">📊</span><div><div class="a-title">Export as CSV / Excel</div><div class="a-desc">Open in Excel or Sheets</div></div></button>
+      <button class="modal-action-btn" onclick="confirmClear()"><span class="a-icon">🗑️</span><div><div class="a-title" style="color:#c0392b">Clear All Data</div><div class="a-desc">Erase memory (save first!)</div></div></button>
+    </div>
+    <button class="modal-close" onclick="closeDataModal()">Close</button>
+  </div>
+</div>
+<input type="file" id="file-input" accept=".json" style="display:none" onchange="loadFromFile(event)"/>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+<div class="section active" id="sec-home">
+  <div class="page-title"><h1>Procurement <span>Dashboard</span></h1><p>Farmer entries, billing, and ledger</p></div>
+  <div class="summary-grid">
+    <div class="summary-card"><div class="s-label">Entries</div><div class="s-value" id="dash-total">0</div></div>
+    <div class="summary-card"><div class="s-label">Total Weight</div><div class="s-value" id="dash-weight">0</div><div class="s-unit">Quintals</div></div>
+    <div class="summary-card"><div class="s-label">Amount Paid</div><div class="s-value" id="dash-amount">₹0</div></div>
+    <div class="summary-card highlight"><div class="s-label">Today</div><div class="s-value" id="dash-today">0</div><div class="s-unit">entries</div></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📋</div><div><div class="card-title">Transaction History</div><div class="card-subtitle">Tap any row to view or reprint</div></div></div>
+    <div class="table-scroll" id="history-container"><div class="empty-state"><div class="e-icon">🌾</div><p>No transactions yet. Tap <strong>+ Entry</strong> to get started.</p></div></div>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="section" id="sec-form">
+  <div class="page-title no-print"><h1>New <span>Entry</span></h1><p>Fill all sections to generate a bill</p></div>
+  <div class="steps no-print">
+    <div class="step active" id="step-1"><div class="step-num">1</div><span>Farmer</span></div>
+    <div class="step" id="step-2"><div class="step-num">2</div><span>Weight</span></div>
+    <div class="step" id="step-3"><div class="step-num">3</div><span>Deduct</span></div>
+    <div class="step" id="step-4"><div class="step-num">4</div><span>Price</span></div>
+    <div class="step" id="step-5"><div class="step-num">5</div><span>Bill</span></div>
+  </div>
+
+  <div id="form-step-1">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">👨‍🌾</div><div><div class="card-title">Farmer Information</div><div class="card-subtitle">Basic details about the farmer and lot</div></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Farmer Name *</label><input type="text" id="f-name" placeholder="e.g. Ramu Naidu" autocomplete="name"/></div>
+        <div class="form-group"><label>Village / Town</label><input type="text" id="f-village" placeholder="e.g. Kurnool"/></div>
+        <div class="form-group"><label>Mobile Number</label><input type="tel" id="f-mobile" placeholder="9876543210" inputmode="numeric"/></div>
+        <div class="form-group"><label>Entry Date *</label><input type="date" id="f-date"/></div>
+        <div class="form-group"><label>Vehicle Number</label><input type="text" id="f-vehicle" placeholder="AP 09 AB 1234"/></div>
+        <div class="form-group"><label>Crop Variety</label><select id="f-variety"><option>Bold Groundnut</option><option>Java Groundnut</option><option>TG 26</option><option>ICGV 86031</option><option>Other</option></select></div>
+        <div class="form-group"><label>Total Bags *</label><div class="unit-input"><input type="number" id="f-bags" placeholder="0" min="0" inputmode="numeric"/><span class="unit-label">bags</span></div></div>
+        <div class="form-group"><label>Weight per Bag (Empty)</label><div class="unit-input"><input type="number" id="f-bag-wt" value="0.5" min="0" step="0.1" inputmode="decimal"/><span class="unit-label">kg</span></div></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="goHome()">Cancel</button><button class="btn btn-primary" onclick="nextStep(2)">Next →</button></div>
+    </div>
+  </div>
+
+  <div id="form-step-2" style="display:none">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">⚖️</div><div><div class="card-title">Weighbridge Data</div><div class="card-subtitle">Enter weights from the weighbridge slip</div></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Gross Weight (Loaded) *</label><div class="unit-input"><input type="number" id="w-gross" placeholder="0" min="0" oninput="calcWeights()" inputmode="decimal"/><span class="unit-label">kg</span></div></div>
+        <div class="form-group"><label>Tare Weight (Empty Vehicle) *</label><div class="unit-input"><input type="number" id="w-tare" placeholder="0" min="0" oninput="calcWeights()" inputmode="decimal"/><span class="unit-label">kg</span></div></div>
+        <div class="form-group"><label>Net Weight (Auto)</label><div class="unit-input"><input type="number" id="w-net" readonly style="background:#eef2ff;font-weight:600;color:#1a3a8f"/><span class="unit-label">kg</span></div></div>
+        <div class="form-group"><label>WB Slip No.</label><input type="text" id="w-slip" placeholder="WB-2024-0451"/></div>
+        <div class="form-group"><label>WB Location</label><input type="text" id="w-location" placeholder="APMC Yard, Kurnool"/></div>
+        <div class="form-group"><label>Weighing Time</label><input type="text" id="w-time" placeholder="09:30 AM"/></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="nextStep(1)">← Back</button><button class="btn btn-primary" onclick="nextStep(3)">Next →</button></div>
+    </div>
+  </div>
+
+  <div id="form-step-3" style="display:none">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">📉</div><div><div class="card-title">Deductions</div><div class="card-subtitle">Stones, sand, moisture and other deductions</div></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Stone Deduction</label><div class="unit-input"><input type="number" id="d-stone" value="0" min="0" step="0.1" oninput="calcDeductions()" inputmode="decimal"/><span class="unit-label">kg</span></div></div>
+        <div class="form-group"><label>Sand / Dust</label><div class="unit-input"><input type="number" id="d-sand" value="0" min="0" step="0.1" oninput="calcDeductions()" inputmode="decimal"/><span class="unit-label">kg</span></div></div>
+        <div class="form-group"><label>Moisture (%)</label><div class="unit-input"><input type="number" id="d-moisture-pct" value="0" min="0" max="20" step="0.1" oninput="calcDeductions()" inputmode="decimal"/><span class="unit-label">%</span></div></div>
+        <div class="form-group"><label>Moisture kg (Auto)</label><div class="unit-input"><input type="number" id="d-moisture-kg" readonly style="background:#fff8f0"/><span class="unit-label">kg</span></div></div>
+        <div class="form-group"><label>Bag Weight (Auto)</label><div class="unit-input"><input type="number" id="d-bags-wt" readonly style="background:#fff8f0"/><span class="unit-label">kg</span></div></div>
+        <div class="form-group"><label>Other Deduction</label><div class="unit-input"><input type="number" id="d-other" value="0" min="0" step="0.1" oninput="calcDeductions()" inputmode="decimal"/><span class="unit-label">kg</span></div></div>
+        <div class="form-group"><label>Reason for Other</label><input type="text" id="d-other-reason" placeholder="e.g. Foreign matter"/></div>
+        <div class="form-group"><label>Clean / Payable Weight</label><div class="unit-input"><input type="number" id="d-clean" readonly style="background:#e8f5e8;font-weight:700;color:#2d7a2d"/><span class="unit-label">kg</span></div></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="nextStep(2)">← Back</button><button class="btn btn-primary" onclick="nextStep(4)">Next →</button></div>
+    </div>
+  </div>
+
+  <div id="form-step-4" style="display:none">
+    <div class="card">
+      <div class="card-header"><div class="card-icon">💰</div><div><div class="card-title">Pricing & Payment</div><div class="card-subtitle">Set rate and any deductions</div></div></div>
+      <div class="form-grid">
+        <div class="form-group"><label>Price Unit</label><select id="p-unit" onchange="calcPricing()"><option value="quintal">Per Quintal (100 kg)</option><option value="kg">Per Kilogram</option><option value="gram">Per Gram</option><option value="bag">Per Bag</option></select></div>
+        <div class="form-group"><label>Rate *</label><div class="unit-input"><input type="number" id="p-rate" placeholder="0" min="0" step="0.01" oninput="calcPricing()" inputmode="decimal"/><span class="unit-label" id="p-unit-label">₹/qtl</span></div></div>
+        <div class="form-group"><label>Gross Amount</label><div class="unit-input"><input type="text" id="p-gross-amt" readonly style="background:#eef2ff;font-weight:600"/><span class="unit-label">₹</span></div></div>
+        <div class="form-group"><label>Commission (%)</label><div class="unit-input"><input type="number" id="p-commission-pct" value="0" min="0" max="10" step="0.1" oninput="calcPricing()" inputmode="decimal"/><span class="unit-label">%</span></div></div>
+        <div class="form-group"><label>Commission Amount</label><div class="unit-input"><input type="text" id="p-commission-amt" readonly style="background:#fff8f0"/><span class="unit-label">₹</span></div></div>
+        <div class="form-group"><label>Advance Paid</label><div class="unit-input"><input type="number" id="p-advance" value="0" min="0" step="1" oninput="calcPricing()" inputmode="numeric"/><span class="unit-label">₹</span></div></div>
+        <div class="form-group"><label>Transport / Labour</label><div class="unit-input"><input type="number" id="p-transport" value="0" min="0" step="1" oninput="calcPricing()" inputmode="numeric"/><span class="unit-label">₹</span></div></div>
+        <div class="form-group"><label>Net Payable</label><div class="unit-input"><input type="text" id="p-net" readonly style="background:#e8f5e8;font-weight:700;font-size:15px;color:#2d7a2d"/><span class="unit-label">₹</span></div></div>
+        <div class="form-group"><label>Payment Mode</label><select id="p-mode"><option>Cash</option><option>Bank Transfer / NEFT</option><option>Cheque</option><option>UPI</option><option>Pending</option></select></div>
+        <div class="form-group"><label>Remarks</label><input type="text" id="p-remarks" placeholder="Any notes"/></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-secondary" onclick="nextStep(3)">← Back</button><button class="btn btn-primary" onclick="generateBill()">Generate Bill →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- BILL -->
+<div class="section" id="sec-bill">
+  <div class="page-title no-print"><h1>Procurement <span>Bill</span></h1></div>
+  <div class="btn-row no-print" style="justify-content:flex-start;margin-bottom:1rem">
+    <button class="btn btn-secondary" onclick="nextStep(4)">← Edit</button>
+    <button class="btn btn-success" onclick="saveBill()">✓ Save</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨 Print</button>
+    <button class="btn btn-secondary" onclick="goHome()">Home</button>
+  </div>
+  <div class="bill-wrapper" id="bill-output"></div>
+</div>
+
+<!-- LEDGER -->
+<div class="section" id="sec-ledger">
+  <div class="page-title"><h1>Credits, Debits <span>&amp; Profit</span></h1><p>Weekly P&amp;L — Excel &amp; Gmail export</p></div>
+  <div class="ledger-toolbar">
+    <div class="week-sel">
+      <span style="font-size:11px;color:var(--earth-light);font-weight:600;white-space:nowrap">WEEK OF</span>
+      <input type="date" id="ledger-week" onchange="renderLedger()"/>
+    </div>
+    <button class="btn btn-secondary" onclick="prevWeek()" style="padding:8px 11px">←</button>
+    <button class="btn btn-secondary" onclick="nextWeek()" style="padding:8px 11px">→</button>
+    <button class="btn btn-secondary" onclick="setThisWeek()" style="padding:8px 11px;font-size:12px">This Week</button>
+    <div class="toolbar-btns">
+      <button class="btn btn-primary" onclick="exportLedgerCSV()" style="padding:8px 13px;font-size:13px">📊 Excel</button>
+      <button class="btn btn-secondary" onclick="viewWeeklyReport()" style="padding:8px 13px;font-size:13px">📄 PDF</button>
+      <button class="btn btn-success" onclick="emailWeeklySummary()" style="padding:8px 13px;font-size:13px">📧 Gmail</button>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="summary-card"><div class="s-label">Credits</div><div class="s-value" id="lw-credits" style="color:#2d7a2d">₹0</div><div class="s-unit">this week</div></div>
+    <div class="summary-card"><div class="s-label">Debits</div><div class="s-value" id="lw-debits" style="color:#c0392b">₹0</div><div class="s-unit">this week</div></div>
+    <div class="summary-card highlight" id="profit-card"><div class="s-label">Net Profit / Loss</div><div class="s-value" id="lw-profit">₹0</div><div class="s-unit" id="lw-profit-label">break even</div></div>
+    <div class="summary-card"><div class="s-label">Entries</div><div class="s-value" id="lw-count">0</div><div class="s-unit">this week</div></div>
+  </div>
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-header"><div class="card-icon">➕</div><div><div class="card-title">Add Entry</div><div class="card-subtitle">Credit (income) or Debit (expense)</div></div></div>
+    <div class="form-grid">
+      <div class="form-group"><label>Date *</label><input type="date" id="le-date"/></div>
+      <div class="form-group"><label>Type *</label><select id="le-type" onchange="updateLedgerCategories()"><option value="credit">Credit (Income)</option><option value="debit">Debit (Expense)</option></select></div>
+      <div class="form-group"><label>Category *</label><select id="le-category"><option>Groundnut Sale</option><option>Oil Sale</option><option>Cake Sale</option><option>Other Income</option></select></div>
+      <div class="form-group"><label>Amount (₹) *</label><div class="unit-input"><input type="number" id="le-amount" placeholder="0" min="0" step="0.01" inputmode="decimal"/><span class="unit-label">₹</span></div></div>
+      <div class="form-group"><label>Party / Vendor</label><input type="text" id="le-party" placeholder="e.g. Raju Traders, APSEB"/></div>
+      <div class="form-group"><label>Description</label><input type="text" id="le-desc" placeholder="e.g. 10 bags sold to ABC"/></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="addLedgerEntry()">+ Add Entry</button></div>
+  </div>
+  <div class="card">
+    <div class="card-header"><div class="card-icon">📒</div><div><div class="card-title">Weekly Ledger</div><div class="card-subtitle" id="ledger-week-label">—</div></div></div>
+    <div class="table-scroll" id="ledger-table-container"><div class="empty-state"><div class="e-icon">📒</div><p>No entries this week.</p></div></div>
+  </div>
+</div>
+
+<!-- REPORT -->
+<div class="section" id="sec-report">
+  <div class="btn-row no-print" style="justify-content:flex-start;margin-bottom:1.25rem">
+    <button class="btn btn-secondary" onclick="showSection('sec-ledger')">← Ledger</button>
+    <button class="btn btn-primary" onclick="window.print()">🖨 Print / PDF</button>
+    <button class="btn btn-success" onclick="emailWeeklySummary()">📧 Gmail</button>
+    <button class="btn btn-secondary" onclick="exportLedgerCSV()">📊 Excel</button>
+  </div>
+  <div id="report-output"></div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let transactions=[],currentBill=null,currentStep=1,isDirty=false;
+let ledgerEntries=[],ledgerWeekStart=gwks(new Date());
+const CC=['Groundnut Sale','Oil Sale','Cake Sale','Other Income'];
+const DC=['Farmer Payment','Salary / Wages','Electricity Bill','Machine Maintenance','Transport','Packaging / Bags','Fuel','Rent','Other Expense'];
+
+window.onload=()=>{
+  document.getElementById('f-date').value=ymd(new Date());
+  try{const p=JSON.parse(localStorage.getItem('kisanpro')||'{}');transactions=p.t||[];ledgerEntries=p.l||[];isDirty=p.d||false;}catch(e){}
+  upd();
+};
+window.onbeforeunload=e=>{if(isDirty&&transactions.length){e.preventDefault();return'Unsaved!';}};
+
+function gwks(d){const dt=new Date(d);dt.setDate(dt.getDate()-dt.getDay());dt.setHours(0,0,0,0);return dt;}
+function gwke(s){const e=new Date(s);e.setDate(e.getDate()+6);return e;}
+function fmtD(d){return new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});}
+function fmtM(n){return'₹'+Math.abs(+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function ymd(d){return new Date(d).toISOString().split('T')[0];}
+
+function setMNav(id){document.querySelectorAll('.mnav-btn').forEach(b=>b.classList.remove('active'));const el=document.getElementById('mnav-'+id);if(el)el.classList.add('active');}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+function updStatus(){const el=document.getElementById('data-status');el.innerHTML=!transactions.length?'':isDirty?`<span>${transactions.length}</span> ⚠ Unsaved`:`<span>${transactions.length}</span> ✓ Saved`;}
+function save(){localStorage.setItem('kisanpro',JSON.stringify({t:transactions,l:ledgerEntries,d:isDirty}));updStatus();}
+
+function openDataModal(){document.getElementById('data-modal').classList.add('open');}
+function closeDataModal(){document.getElementById('data-modal').classList.remove('open');}
+function triggerLoad(){document.getElementById('file-input').click();}
+
+function saveToFile(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'KisanPro',v:'1.0',saved:new Date().toISOString(),transactions,ledgerEntries},null,2)],{type:'application/json'}));
+  a.download=`kisanpro-data-${ymd(new Date())}.json`;a.click();
+  isDirty=false;save();toast('✓ File saved!');closeDataModal();
+}
+function loadFromFile(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=ev=>{try{
+    const d=JSON.parse(ev.target.result);
+    if(!d.transactions)return toast('❌ Invalid file');
+    if(isDirty&&transactions.length&&!confirm('Replace current data?'))return;
+    transactions=d.transactions||[];ledgerEntries=d.ledgerEntries||[];isDirty=false;save();upd();closeDataModal();toast(`✓ Loaded ${transactions.length} entries`);
+  }catch{toast('❌ Cannot read file');}};r.readAsText(f);e.target.value='';
+}
+function exportCSV(){
+  if(!transactions.length)return toast('No data');
+  const h='Bill No,Date,Farmer,Village,Mobile,Vehicle,Variety,Bags,GrossWt,TareWt,NetWt,Stone,Sand,Moist%,MoistKg,BagDed,OtherDed,CleanWt,Rate,Unit,GrossAmt,Comm%,CommAmt,Advance,Transport,NetAmt,PayMode,Remarks';
+  const rows=transactions.map(t=>[t.billNo,t.date,t.farmerName,t.village,t.mobile,t.vehicle,t.variety,t.bags,t.grossWt,t.tareWt,t.netWt,t.stone,t.sand,t.moisturePct,t.moistureKg,t.bagDeduct,t.otherDeduct,t.cleanWt,t.rate,t.priceUnit,t.grossAmt,t.commPct,t.commAmt,t.advance,t.transport,t.netAmt,t.payMode,t.remarks].map(v=>`"${(v||'').toString().replace(/"/g,'""')}"`).join(','));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+[h,...rows].join('\n')],{type:'text/csv;charset=utf-8;'}));
+  a.download=`kisanpro-${ymd(new Date())}.csv`;a.click();toast('✓ CSV exported');closeDataModal();
+}
+function confirmClear(){if(!transactions.length)return toast('No data');if(confirm(`Clear ALL ${transactions.length} entries? Save first!`)){transactions=[];isDirty=false;save();upd();closeDataModal();toast('Cleared');}}
+
+function goHome(){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('sec-home').classList.add('active');setMNav('home');upd();}
+function startNew(){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('sec-form').classList.add('active');setMNav('entry');showFS(1);}
+function showSection(id){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='sec-ledger'){setMNav('ledger');initLD();rl();}window.scrollTo(0,0);}
+
+function showFS(n){currentStep=n;for(let i=1;i<=4;i++){const el=document.getElementById('form-step-'+i);if(el)el.style.display=i===n?'block':'none';const s=document.getElementById('step-'+i);if(s)s.className='step'+(i===n?' active':i<n?' done':'');}const s5=document.getElementById('step-5');if(s5)s5.className='step';}
+function nextStep(n){if(n===2&&!v1())return;if(n===3&&!v2())return;if(n===4)calcDed();showFS(n);window.scrollTo(0,0);}
+function v1(){if(!document.getElementById('f-name').value.trim()){toast('Enter farmer name');return false;}if(!document.getElementById('f-bags').value){toast('Enter total bags');return false;}return true;}
+function v2(){const g=+document.getElementById('w-gross').value||0,t=+document.getElementById('w-tare').value||0;if(!g){toast('Enter gross weight');return false;}if(!t){toast('Enter tare weight');return false;}if(t>=g){toast('Tare must be less than gross');return false;}return true;}
+
+function calcWeights(){const g=+document.getElementById('w-gross').value||0,t=+document.getElementById('w-tare').value||0;document.getElementById('w-net').value=Math.max(0,g-t).toFixed(2);calcDed();}
+function calcDed(){
+  const net=+document.getElementById('w-net').value||0,bags=+document.getElementById('f-bags').value||0,bw=+document.getElementById('f-bag-wt').value||0.5;
+  const st=+document.getElementById('d-stone').value||0,sa=+document.getElementById('d-sand').value||0,mp=+document.getElementById('d-moisture-pct').value||0,ot=+document.getElementById('d-other').value||0;
+  const bd=bags*bw,mk=(net*mp)/100;
+  document.getElementById('d-bags-wt').value=bd.toFixed(2);document.getElementById('d-moisture-kg').value=mk.toFixed(2);
+  document.getElementById('d-clean').value=Math.max(0,net-st-sa-mk-bd-ot).toFixed(2);calcP();
+}
+function calcP(){
+  const cl=+document.getElementById('d-clean').value||0,u=document.getElementById('p-unit').value,r=+document.getElementById('p-rate').value||0,bags=+document.getElementById('f-bags').value||0;
+  document.getElementById('p-unit-label').textContent={quintal:'₹/qtl',kg:'₹/kg',gram:'₹/g',bag:'₹/bag'}[u];
+  let g=u==='quintal'?(cl/100)*r:u==='kg'?cl*r:u==='gram'?cl*1000*r:bags*r;
+  const cp=+document.getElementById('p-commission-pct').value||0,ca=g*cp/100,adv=+document.getElementById('p-advance').value||0,tr=+document.getElementById('p-transport').value||0;
+  document.getElementById('p-gross-amt').value=g.toFixed(2);document.getElementById('p-commission-amt').value=ca.toFixed(2);document.getElementById('p-net').value=(g-ca-adv-tr).toFixed(2);
+}
+
+function generateBill(){
+  if(!document.getElementById('p-rate').value)return toast('Enter the rate');calcP();
+  const d=gd();currentBill=d;d.billNo='KP-'+new Date().getFullYear()+'-'+String(transactions.length+1).padStart(4,'0');
+  d.billDate=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+  document.getElementById('bill-output').innerHTML=rb(d);
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('sec-bill').classList.add('active');
+  const s5=document.getElementById('step-5');if(s5)s5.className='step done';window.scrollTo(0,0);
+}
+function gd(){return{farmerName:v('f-name'),village:v('f-village'),mobile:v('f-mobile'),date:v('f-date'),vehicle:v('f-vehicle'),variety:v('f-variety'),bags:v('f-bags'),bagWt:v('f-bag-wt'),grossWt:v('w-gross'),tareWt:v('w-tare'),netWt:v('w-net'),slipNo:v('w-slip'),wbLocation:v('w-location'),wbTime:v('w-time'),stone:v('d-stone'),sand:v('d-sand'),moisturePct:v('d-moisture-pct'),moistureKg:v('d-moisture-kg'),bagDeduct:v('d-bags-wt'),otherDeduct:v('d-other'),otherReason:v('d-other-reason'),cleanWt:v('d-clean'),priceUnit:v('p-unit'),rate:v('p-rate'),grossAmt:v('p-gross-amt'),commPct:v('p-commission-pct'),commAmt:v('p-commission-amt'),advance:v('p-advance'),transport:v('p-transport'),netAmt:v('p-net'),payMode:v('p-mode'),remarks:v('p-remarks')};}
+function v(id){const el=document.getElementById(id);return el?el.value:'';}
+
+function rb(d){
+  const ul={quintal:'per Quintal',kg:'per Kg',gram:'per Gram',bag:'per Bag'}[d.priceUnit]||'';
+  const qtl=(+d.cleanWt/100).toFixed(3);
+  const dr=[['Gross Weight (Loaded)',d.grossWt+' kg',''],['Less: Tare Weight','',d.tareWt+' kg'],['Net Weight',d.netWt+' kg',''],['Less: Stones','',d.stone+' kg'],['Less: Sand / Dust','',d.sand+' kg'],['Less: Moisture ('+d.moisturePct+'%)','',d.moistureKg+' kg'],['Less: Bag Weight ('+d.bags+'×'+d.bagWt+'kg)','',d.bagDeduct+' kg']];
+  if(+d.otherDeduct>0)dr.push(['Less: Other – '+(d.otherReason||'Misc'),'',d.otherDeduct+' kg']);
+  const dh=dr.map(r=>`<tr><td>${r[0]}</td><td class="mono">${r[1]}</td><td class="deduct">${r[2]?'− '+r[2]:''}</td></tr>`).join('');
+  return`<div class="bill-header"><div><div class="b-name">Kisan<span>Pro</span></div><div class="b-tagline">Mill Procurement System</div></div><div style="text-align:right"><div class="bill-no"># ${d.billNo}</div><div class="bill-date">${d.billDate}</div><div class="bill-type">Purchase Bill</div></div></div>
+<div class="bill-body"><div class="bill-parties"><div><div class="party-label">Purchased From</div><div class="party-name">${d.farmerName}</div><div class="party-detail">${d.village||'—'} ${d.mobile?'| '+d.mobile:''}</div><div class="party-detail">Vehicle: ${d.vehicle||'—'}</div></div><div><div class="party-label">Crop Details</div><div class="party-name">${d.variety}</div><div class="party-detail">${d.bags} Bags | WB: ${d.slipNo||'—'}</div><div class="party-detail">${d.wbLocation||''} ${d.wbTime?'| '+d.wbTime:''}</div></div></div>
+<div class="table-scroll"><table class="bill-table"><thead><tr><th style="width:45%">Description</th><th>Qty</th><th>Deduction</th></tr></thead><tbody>${dh}<tr class="subtotal"><td><strong>Clean / Payable Weight</strong></td><td class="mono" colspan="2"><strong>${d.cleanWt} kg (${qtl} qtl)</strong></td></tr></tbody></table></div>
+<div class="table-scroll"><table class="bill-table"><thead><tr><th>Payment Calculation</th><th></th><th style="text-align:right">Amount (₹)</th></tr></thead><tbody><tr><td>Gross Amount</td><td class="mono" style="color:var(--earth-light);font-size:11px">${d.cleanWt}kg × ₹${d.rate} ${ul}</td><td class="mono" style="text-align:right">₹ ${(+d.grossAmt).toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>${+d.commAmt>0?`<tr><td>Less: Commission (${d.commPct}%)</td><td></td><td class="deduct" style="text-align:right">− ₹ ${(+d.commAmt).toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>`:''}${+d.advance>0?`<tr><td>Less: Advance</td><td></td><td class="deduct" style="text-align:right">− ₹ ${(+d.advance).toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>`:''}${+d.transport>0?`<tr><td>Less: Transport</td><td></td><td class="deduct" style="text-align:right">− ₹ ${(+d.transport).toLocaleString('en-IN',{minimumFractionDigits:2})}</td></tr>`:''}</tbody></table></div>
+<div class="bill-total-box"><div><div class="t-label">Net Amount Payable</div><div style="color:rgba(255,255,255,0.4);font-size:11px;margin-top:1px">via ${d.payMode}</div></div><div class="t-amount">₹ ${(+d.netAmt).toLocaleString('en-IN',{minimumFractionDigits:2})}</div></div>
+${d.remarks?`<p style="font-size:12px;color:var(--earth-light);margin-bottom:1rem">Remarks: ${d.remarks}</p>`:''}
+<div class="bill-footer"><div style="font-size:10px;color:var(--earth-light)">KisanPro — Mill Procurement System<br>Computer-generated bill.</div><div style="display:flex;gap:2rem"><div class="sign-box"><div class="sign-line"></div><div class="sign-label">Farmer</div></div><div class="sign-box"><div class="sign-line"></div><div class="sign-label">Authorised</div></div></div></div></div>`;
+}
+
+function saveBill(){if(!currentBill)return;transactions.unshift(currentBill);isDirty=true;save();toast('✓ Saved! Save file to keep it.');setTimeout(goHome,1400);}
+
+function upd(){
+  updStatus();
+  document.getElementById('dash-total').textContent=transactions.length;
+  document.getElementById('dash-weight').textContent=transactions.reduce((s,t)=>s+(+t.cleanWt/100),0).toFixed(2);
+  document.getElementById('dash-amount').textContent='₹'+transactions.reduce((s,t)=>s+(+t.netAmt||0),0).toLocaleString('en-IN',{maximumFractionDigits:0});
+  const td=ymd(new Date());document.getElementById('dash-today').textContent=transactions.filter(t=>t.date===td).length;
+  if(!transactions.length){document.getElementById('history-container').innerHTML='<div class="empty-state"><div class="e-icon">🌾</div><p>No transactions yet.</p></div>';return;}
+  document.getElementById('history-container').innerHTML=`<table class="history-table"><thead><tr><th>Bill</th><th>Farmer</th><th>Variety</th><th>Bags</th><th>Clean Wt</th><th>Amount</th><th>Pay</th><th>Date</th></tr></thead><tbody>${transactions.map((t,i)=>`<tr onclick="viewBill(${i})"><td>${t.billNo||'—'}</td><td><strong>${t.farmerName}</strong><br><span style="font-size:10px;color:var(--earth-light)">${t.village||''}</span></td><td>${t.variety}</td><td>${t.bags}</td><td>${(+t.cleanWt).toFixed(1)}kg</td><td style="font-weight:600;color:var(--gold-deep)">₹${(+t.netAmt).toLocaleString('en-IN',{maximumFractionDigits:0})}</td><td><span class="badge badge-green">${t.payMode||'Cash'}</span></td><td style="font-size:11px;color:var(--earth-light)">${t.date}</td></tr>`).join('')}</tbody></table>`;
+}
+function viewBill(i){const d=transactions[i];if(!d.billDate)d.billDate=d.date;currentBill=d;document.getElementById('bill-output').innerHTML=rb(d);document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('sec-bill').classList.add('active');window.scrollTo(0,0);}
+
+// LEDGER
+function initLD(){document.getElementById('le-date').value=ymd(new Date());setThisWeek();}
+function setThisWeek(){ledgerWeekStart=gwks(new Date());document.getElementById('ledger-week').value=ymd(ledgerWeekStart);rl();}
+function prevWeek(){ledgerWeekStart.setDate(ledgerWeekStart.getDate()-7);document.getElementById('ledger-week').value=ymd(ledgerWeekStart);rl();}
+function nextWeek(){ledgerWeekStart.setDate(ledgerWeekStart.getDate()+7);document.getElementById('ledger-week').value=ymd(ledgerWeekStart);rl();}
+function updateLedgerCategories(){const t=document.getElementById('le-type').value;document.getElementById('le-category').innerHTML=(t==='credit'?CC:DC).map(c=>`<option>${c}</option>`).join('');}
+function gwe(){const ws=new Date(document.getElementById('ledger-week').value+'T00:00:00');ledgerWeekStart=ws;const we=gwke(ws);return ledgerEntries.filter(e=>{const d=new Date(e.date+'T00:00:00');return d>=ws&&d<=we;});}
+
+function addLedgerEntry(){
+  const date=document.getElementById('le-date').value,type=document.getElementById('le-type').value,cat=document.getElementById('le-category').value,amount=+document.getElementById('le-amount').value;
+  if(!date)return toast('Select date');if(!amount||amount<=0)return toast('Enter valid amount');
+  ledgerEntries.unshift({id:Date.now().toString(),date,type,category:cat,amount,party:document.getElementById('le-party').value.trim(),desc:document.getElementById('le-desc').value.trim()});
+  isDirty=true;save();document.getElementById('le-amount').value='';document.getElementById('le-party').value='';document.getElementById('le-desc').value='';
+  ledgerWeekStart=gwks(new Date(date+'T00:00:00'));document.getElementById('ledger-week').value=ymd(ledgerWeekStart);rl();toast('✓ Entry added');
+}
+function deleteLedgerEntry(id){if(!confirm('Delete?'))return;ledgerEntries=ledgerEntries.filter(e=>e.id!==id);isDirty=true;save();rl();toast('Deleted');}
+
+function rl(){
+  const entries=gwe(),wEnd=gwke(ledgerWeekStart);
+  document.getElementById('ledger-week-label').textContent=fmtD(ledgerWeekStart)+' – '+fmtD(wEnd);
+  let cr=0,dr=0;entries.forEach(e=>e.type==='credit'?cr+=+e.amount:dr+=+e.amount);
+  const profit=cr-dr;
+  document.getElementById('lw-credits').textContent=fmtM(cr);document.getElementById('lw-debits').textContent=fmtM(dr);
+  document.getElementById('lw-profit').textContent=(profit>=0?'+':'-')+fmtM(profit);document.getElementById('lw-count').textContent=entries.length;
+  const pc=document.getElementById('profit-card'),pl=document.getElementById('lw-profit-label');
+  if(profit>0){pc.style.background='#e8f5e8';document.getElementById('lw-profit').style.color='#2d7a2d';pl.textContent='profit';}
+  else if(profit<0){pc.style.background='#fff5f5';document.getElementById('lw-profit').style.color='#c0392b';pl.textContent='loss';}
+  else{pc.style.background='';document.getElementById('lw-profit').style.color='';pl.textContent='break even';}
+  if(!entries.length){document.getElementById('ledger-table-container').innerHTML='<div class="empty-state"><div class="e-icon">📒</div><p>No entries this week.</p></div>';return;}
+  const sorted=[...entries].sort((a,b)=>new Date(a.date)-new Date(b.date));let run=0;
+  document.getElementById('ledger-table-container').innerHTML=`<table class="ledger-table"><thead><tr><th>Date</th><th>Category</th><th>Party</th><th>Desc</th><th style="color:#2d7a2d">Credit</th><th style="color:#c0392b">Debit</th><th>Balance</th><th></th></tr></thead><tbody>${sorted.map(e=>{const a=+e.amount;run+=e.type==='credit'?a:-a;return`<tr><td>${fmtD(e.date)}</td><td><span class="cat-badge">${e.category}</span></td><td style="font-size:11px">${e.party||'—'}</td><td style="font-size:11px;color:var(--earth-light)">${e.desc||'—'}</td><td class="credit-amt">${e.type==='credit'?fmtM(a):''}</td><td class="debit-amt">${e.type==='debit'?fmtM(a):''}</td><td class="${run>=0?'balance-pos':'balance-neg'}">${run>=0?'+':'-'}${fmtM(run)}</td><td><button onclick="deleteLedgerEntry('${e.id}')" style="background:none;border:none;cursor:pointer;color:#c0392b;font-size:18px;padding:0 4px">×</button></td></tr>`;}).join('')}</tbody></table>`;
+}
+
+function exportLedgerCSV(){
+  const entries=gwe();if(!entries.length)return toast('No entries this week');
+  const wEnd=gwke(ledgerWeekStart);let run=0;
+  const sorted=[...entries].sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const rows=sorted.map(e=>{const a=+e.amount;run+=e.type==='credit'?a:-a;return[e.date,e.type==='credit'?'Credit':'Debit',e.category,e.party||'',e.desc||'',e.type==='credit'?a.toFixed(2):'',e.type==='debit'?a.toFixed(2):'',run.toFixed(2)].map(x=>`"${x}"`).join(',');});
+  let cr=0,dr=0;entries.forEach(e=>e.type==='credit'?cr+=+e.amount:dr+=+e.amount);const profit=cr-dr;
+  const summ=['',`"Week: ${fmtD(ledgerWeekStart)} to ${fmtD(wEnd)}"`,`"Total Credits","","","","","${cr.toFixed(2)}"`,`"Total Debits","","","","","","${dr.toFixed(2)}"`,`"Net ${profit>=0?'Profit':'Loss'}","","","","","${Math.abs(profit).toFixed(2)}"`];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+['Date,Type,Category,Party,Description,Credit(₹),Debit(₹),Balance(₹)',...rows,...summ].join('\n')],{type:'text/csv;charset=utf-8;'}));
+  a.download=`kisanpro-ledger-${ymd(ledgerWeekStart)}.csv`;a.click();toast('✓ Excel downloaded');
+}
+
+function emailWeeklySummary(){
+  const entries=gwe(),wEnd=gwke(ledgerWeekStart);let cr=0,dr=0;entries.forEach(e=>e.type==='credit'?cr+=+e.amount:dr+=+e.amount);const profit=cr-dr;
+  const proc=transactions.filter(t=>{const d=new Date(t.date+'T00:00:00');return d>=ledgerWeekStart&&d<=wEnd;});
+  const sub=encodeURIComponent(`KisanPro Weekly Report (${fmtD(ledgerWeekStart)} – ${fmtD(wEnd)})`);
+  const body=encodeURIComponent([`KisanPro — Weekly P&L Summary`,`Period: ${fmtD(ledgerWeekStart)} to ${fmtD(wEnd)}`,'',`INCOME (CREDITS)`,`─────────────────────`,...entries.filter(e=>e.type==='credit').map(e=>`  ${e.date}  ${e.category}  ${fmtM(e.amount)}${e.party?' | '+e.party:''}`),`  TOTAL: ${fmtM(cr)}`,'',`EXPENSES (DEBITS)`,`─────────────────────`,...entries.filter(e=>e.type==='debit').map(e=>`  ${e.date}  ${e.category}  ${fmtM(e.amount)}${e.party?' | '+e.party:''}`),`  TOTAL: ${fmtM(dr)}`,'',`PROCUREMENT THIS WEEK: ${proc.length} entries | Paid: ${fmtM(proc.reduce((s,t)=>s+(+t.netAmt||0),0))}`,'',`NET ${profit>=0?'PROFIT':'LOSS'}: ${fmtM(profit)}`,'','Attach the Excel file for full details.','— KisanPro Mill Procurement System'].join('\n'));
+  window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${sub}&body=${body}`,'_blank');toast('Gmail opened — attach Excel & send!');
+}
+
+function viewWeeklyReport(){
+  const entries=gwe(),wEnd=gwke(ledgerWeekStart);let cr=0,dr=0;const ct={};
+  entries.forEach(e=>{const a=+e.amount;e.type==='credit'?cr+=a:dr+=a;ct[e.category]=(ct[e.category]||0)+a;});
+  const profit=cr-dr,pc=profit>=0?'#2d7a2d':'#c0392b',pb=profit>=0?'#e8f5e8':'#fff0f0',pl=profit>=0?'NET PROFIT':'NET LOSS';
+  const proc=transactions.filter(t=>{const d=new Date(t.date+'T00:00:00');return d>=ledgerWeekStart&&d<=wEnd;});
+  const pa=proc.reduce((s,t)=>s+(+t.netAmt||0),0);
+  const sorted=[...entries].sort((a,b)=>new Date(a.date)-new Date(b.date));let run=0;
+  const lh=sorted.map(e=>{const a=+e.amount;run+=e.type==='credit'?a:-a;return`<tr><td>${fmtD(e.date)}</td><td><span style="background:${e.type==='credit'?'#e8f5e8':'#fff0f0'};color:${e.type==='credit'?'#2d7a2d':'#c0392b'};padding:2px 6px;border-radius:8px;font-size:10px;font-weight:700">${e.type==='credit'?'CR':'DR'}</span></td><td>${e.category}</td><td>${e.party||'—'}</td><td>${e.desc||'—'}</td><td style="text-align:right;color:#2d7a2d">${e.type==='credit'?fmtM(a):''}</td><td style="text-align:right;color:#c0392b">${e.type==='debit'?fmtM(a):''}</td><td style="text-align:right;font-weight:600;color:${run>=0?'#2d7a2d':'#c0392b'}">${run>=0?'+':'-'}${fmtM(run)}</td></tr>`;}).join('');
+  const ch=Object.entries(ct).map(([c,a])=>`<tr><td>${c}</td><td style="text-align:right;font-weight:600">${fmtM(a)}</td></tr>`).join('');
+  document.getElementById('report-output').innerHTML=`
+<div style="background:#2C1A0E;padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-radius:12px 12px 0 0">
+  <div><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:#fff">Kisan<span style="color:#E8B84B">Pro</span></div><div style="font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1px">Weekly P&L Report</div></div>
+  <div style="text-align:right"><div style="font-size:13px;color:#E8B84B;font-weight:600">${fmtD(ledgerWeekStart)} – ${fmtD(wEnd)}</div><div style="font-size:10px;color:rgba(255,255,255,0.4)">${new Date().toLocaleDateString('en-IN')}</div></div>
+</div>
+<div style="padding:1.25rem 1.5rem;background:#fff;border:1px solid rgba(200,146,42,0.2);border-top:none;border-radius:0 0 12px 12px">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem">
+    <div style="background:#e8f5e8;border-radius:8px;padding:12px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#2d7a2d;margin-bottom:3px">Credits</div><div style="font-size:17px;font-weight:700;color:#2d7a2d">${fmtM(cr)}</div></div>
+    <div style="background:#fff0f0;border-radius:8px;padding:12px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#c0392b;margin-bottom:3px">Debits</div><div style="font-size:17px;font-weight:700;color:#c0392b">${fmtM(dr)}</div></div>
+    <div style="background:${pb};border-radius:8px;padding:12px;border:2px solid ${pc}30"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:${pc};margin-bottom:3px">${pl}</div><div style="font-size:17px;font-weight:700;color:${pc}">${profit>=0?'+':'-'}${fmtM(profit)}</div></div>
+    <div style="background:#FAF6EF;border-radius:8px;padding:12px"><div style="font-size:10px;font-weight:700;text-transform:uppercase;color:#8B6347;margin-bottom:3px">Procurement</div><div style="font-size:17px;font-weight:700;color:#8B611A">${fmtM(pa)}</div><div style="font-size:10px;color:#8B6347">${proc.length} entries</div></div>
+  </div>
+  <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:#2C1A0E;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid rgba(200,146,42,0.3)">Transaction Ledger</div>
+  ${entries.length===0?'<p style="font-size:13px;color:#8B6347;padding:1rem 0">No entries this week.</p>':`<div style="overflow-x:auto;margin-bottom:1.25rem"><table style="width:100%;border-collapse:collapse;font-size:11px;min-width:480px"><thead><tr style="background:#FAF6EF">${['Date','T','Category','Party','Desc','Credit(₹)','Debit(₹)','Balance'].map(h=>`<th style="padding:6px 8px;text-align:${['Credit(₹)','Debit(₹)','Balance'].includes(h)?'right':'left'};font-size:9px;text-transform:uppercase;color:#5C3A1E;border-bottom:1.5px solid rgba(200,146,42,0.4)">${h}</th>`).join('')}</tr></thead><tbody>${lh}</tbody><tfoot><tr style="background:#FAF6EF;font-weight:700"><td colspan="5" style="padding:6px 8px;border-top:1.5px solid rgba(200,146,42,0.4)">Totals</td><td style="padding:6px 8px;text-align:right;color:#2d7a2d;border-top:1.5px solid rgba(200,146,42,0.4)">${fmtM(cr)}</td><td style="padding:6px 8px;text-align:right;color:#c0392b;border-top:1.5px solid rgba(200,146,42,0.4)">${fmtM(dr)}</td><td style="padding:6px 8px;text-align:right;color:${pc};border-top:1.5px solid rgba(200,146,42,0.4)">${profit>=0?'+':'-'}${fmtM(profit)}</td></tr></tfoot></table></div>`}
+  ${Object.keys(ct).length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.25rem"><div><div style="font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:#2C1A0E;margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid rgba(200,146,42,0.3)">Category Breakdown</div><table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="background:#FAF6EF"><th style="padding:5px 7px;text-align:left;font-size:9px;text-transform:uppercase;color:#5C3A1E">Category</th><th style="padding:5px 7px;text-align:right;font-size:9px;text-transform:uppercase;color:#5C3A1E">Amount</th></tr></thead><tbody>${ch}</tbody></table></div><div><div style="font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:#2C1A0E;margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid rgba(200,146,42,0.3)">Profit Summary</div><div style="background:${pb};border-radius:8px;padding:12px;border:1.5px solid ${pc}40"><div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px"><span style="color:#5C3A1E">Income</span><span style="color:#2d7a2d;font-weight:600">${fmtM(cr)}</span></div><div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px dashed rgba(200,146,42,0.3)"><span style="color:#5C3A1E">Expenses</span><span style="color:#c0392b;font-weight:600">−${fmtM(dr)}</span></div><div style="display:flex;justify-content:space-between;padding:6px 0 3px;font-size:14px;font-weight:700"><span style="color:#2C1A0E">${pl}</span><span style="color:${pc}">${profit>=0?'+':'-'}${fmtM(profit)}</span></div>${cr>0?`<div style="font-size:11px;color:#8B6347;margin-top:2px">Margin: ${Math.round(profit/cr*100)}%</div>`:''}</div></div></div>`:''}
+  <div style="border-top:1px dashed rgba(200,146,42,0.4);padding-top:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><div style="font-size:10px;color:#8B6347">KisanPro Mill Procurement System<br>Computer-generated report.</div><div style="text-align:center"><div style="width:90px;border-top:1px solid #8B6347;margin-bottom:4px"></div><div style="font-size:10px;color:#8B6347">Authorised</div></div></div>
+</div>`;
+  showSection('sec-report');
+}
+</script>
+</body>
+</html>

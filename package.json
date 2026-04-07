@@ -1,0 +1,12 @@
+{
+  "name": "kisanpro-mill-procurement",
+  "version": "1.0.0",
+  "description": "KisanPro — Groundnut Mill Procurement & Billing System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["groundnut", "mill", "procurement", "billing"],
+  "author": "GoldNut Mills",
+  "license": "MIT"
+}
